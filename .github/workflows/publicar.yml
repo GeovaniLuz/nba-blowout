@@ -1,0 +1,44 @@
+name: Atualizar e publicar
+# Horários em UTC (Brasília = UTC-3): 9h07 e, do meio-dia até 0h37, a cada 30 minutos.
+on:
+  schedule:
+    - cron: '7 12 * * *'
+    - cron: '7,37 15-23 * * *'
+    - cron: '7,37 0-3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # Histórico de jogos já baixado; sem ele, vale o dados/jogos.json do repositório
+      - uses: actions/cache@v6
+        with:
+          path: dados/jogos.json
+          key: jogos-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: jogos-
+      - run: python3 gerar.py
+      - run: mkdir site && cp blowout.html site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  publicar:
+    needs: gerar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - id: site
+        uses: actions/deploy-pages@v5

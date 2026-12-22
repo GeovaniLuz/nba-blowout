@@ -1,0 +1,11 @@
+PREVISOR DE BLOWOUTS DA NBA (20+ pontos)
+
+Uso: dê dois cliques em atualizar.bat uma vez por dia, de preferência perto do início dos jogos
+(para pegar os desfalques mais recentes). A página abre sozinha e o placar se atualiza a cada 10 segundos.
+
+Aviso de 4 faltas: clique em "Ativar som e notificação" sempre que abrir a página e deixe-a aberta.
+Avisa quando um jogador chega a 4 faltas em um jogo ao vivo destacado em laranja (chance alta de blowout).
+
+Para refazer o teste de acerto com os jogos novos:  python gerar.py --testar
+Os dados ficam em dados/jogos.json. Se apagar, tudo é baixado de novo (alguns minutos).
+Fonte: ESPN. São probabilidades, não certezas.

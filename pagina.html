@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Blowouts na NBA</title>
+<style>
+:root{color-scheme:light dark;--fundo:#f3f5f7;--papel:#fff;--tinta:#15202b;--fraca:#566472;--linha:#d8dee4;--alta:#b93a12;--altaf:#fbe9e2;--barra:#8fa3b5;--vivo:#0b7a4b}
+@media(prefers-color-scheme:dark){:root{--fundo:#10171e;--papel:#18222c;--tinta:#e8eef3;--fraca:#9dacba;--linha:#2b3946;--alta:#ff8a5c;--altaf:#3a231a;--barra:#5d7387;--vivo:#4fd39a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 64px}
+h1,h2,h3,.n{font-family:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}
+h2{font-size:22px;margin:40px 0 4px}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.f{color:var(--fraca)}.p{font-size:14px}
+.abas{display:flex;gap:8px;margin:20px 0 12px;flex-wrap:wrap;align-items:center}
+.abas button{font:inherit;padding:8px 16px;border:1px solid var(--linha);background:var(--papel);color:var(--tinta);border-radius:6px;cursor:pointer}
+.abas button[aria-pressed=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+#estado{margin-left:auto}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--barra);outline-offset:2px}
+details.j{background:var(--papel);border:1px solid var(--linha);border-radius:8px;margin-bottom:10px}
+details.j>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 18px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.pc{font-size:34px;line-height:1}
+.alta .pc{color:var(--alta)}
+.times{font-size:18px;font-weight:600}
+.dir{text-align:right;font-variant-numeric:tabular-nums}
+.vivo{color:var(--vivo);font-weight:600}
+.trilho{grid-column:1/-1;height:6px;background:var(--fundo);border-radius:3px;position:relative;margin-top:6px}
+.trilho i{position:absolute;inset:0 auto 0 0;background:var(--barra);border-radius:3px}
+.alta .trilho i{background:var(--alta)}
+.trilho b{position:absolute;top:-3px;width:2px;height:12px;background:var(--tinta)}
+.corpo{padding:0 16px 16px;border-top:1px solid var(--linha)}
+.corpo ul{margin:12px 0;padding-left:20px}
+.rola{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--linha);white-space:nowrap}
+th{font-weight:600;color:var(--fraca)}
+th:first-child,td:first-child{text-align:left}
+.g{border-left:1px solid var(--linha)}
+tr.res td:first-child{color:var(--fraca)}
+.q{background:var(--altaf);color:var(--alta);font-weight:600}
+.aviso{background:var(--altaf);border-radius:8px;padding:10px 14px;margin:12px 0}
+.aviso:empty{display:none}
+#faltas{border:1px solid var(--linha);background:var(--papel);border-radius:8px;padding:12px 16px;margin:12px 0}
+#faltas.tem{border:2px solid var(--alta)}
+#faltas h2{margin:0;font-size:18px}
+#faltas ul{margin:8px 0;padding-left:20px}
+#faltas li.novo{color:var(--alta);font-weight:600}
+#faltas button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--linha);background:var(--fundo);color:var(--tinta);border-radius:6px;cursor:pointer}
+@media(max-width:640px){details.j>summary{grid-template-columns:74px minmax(0,1fr)}.dir{grid-column:2;text-align:left}.pc{font-size:28px}#estado{margin-left:0;width:100%}}
+</style>
+</head>
+<body><main>
+<h1>Blowouts na NBA</h1>
+<p class="f">Chance de cada jogo terminar com 20 pontos ou mais de diferença, e quem pode ser poupado se isso acontecer.</p>
+<div class="abas"><span id="dias" style="display:flex;gap:8px"></span><span id="estado" class="f p" role="status"></span></div>
+<div id="velho" class="aviso"></div>
+<section id="faltas"><h2>Aviso de 4 faltas</h2><div id="listaf" role="alert"></div>
+<button id="som">Ativar som e notificação</button> <span id="somtx" class="f p">Clique uma vez sempre que abrir a página. Sem isso, o aviso só aparece aqui.</span></section>
+<div id="jogos"></div>
+<h2>Quem mais pode ser poupado</h2>
+<p class="f p">Só titulares: primeiro os do time que está perdendo, depois os do que está vencendo. Em cada grupo, a ordem é chance de blowout × minutos que perderiam. A queda parte da média entre a temporada e os últimos 10 jogos.</p>
+<div id="rank"></div>
+<h2>Blowouts nesta temporada</h2>
+<div id="temporada"></div>
+<h2>Quanto o modelo acerta</h2>
+<div id="teste"></div>
+</main>
+<script>
+const D=/*DADOS*/null;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const f1=x=>x==null?'–':x.toFixed(1).replace('.',','),pct=x=>x<.01?'<1%':x>.99?'>99%':Math.round(x*100)+'%';
+const vivo={},box={},faltas={},abertos=new Set();let dia=0;
+function phi(x){const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),z=x*x/2,
+ e=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z);return x<0?(1-e)/2:(1+e)/2}
+const lg=p=>{p=Math.min(Math.max(p,1e-6),1-1e-6);return Math.log(p/(1-p))},sg=x=>1/(1+Math.exp(-x));
+function ponto(j,k,v,enc){const[a,b,s,A,B]=D.t[k],M=a*v+b*j.mu,S=s*Math.min(Math.max(1+D.g*j.osc,.75),1.35)*enc;
+ return[A+B*lg(phi((M-19.5)/S)+phi((-M-19.5)/S)),M]}
+function prever(j,min,v){if(min<=0)return{p:sg(ponto(j,0,0,1)[0]),M:j.mu};
+ if(min>=48)return{p:Math.abs(v)>=20?1:0,M:v};
+ if(min>=47){const r=ponto(j,47,v,Math.sqrt(Math.max(48-min,.02)));return{p:sg(r[0]),M:r[1]}}
+ const k=Math.floor(min),w=min-k,x=ponto(j,k,k?v:v,1),y=ponto(j,k+1,v,1);
+ return{p:sg(x[0]*(1-w)+y[0]*w),M:x[1]*(1-w)+y[1]*w}}
+function situacao(j){const s=vivo[j.id];if(!s||s.estado==='pre')return{fase:'pre',...prever(j,0,0)};
+ const v=s.pc-s.pf;if(s.estado==='post')return{fase:'fim',p:Math.abs(v)>=20?1:0,M:v,s};
+ if(s.periodo>4)return{fase:'vivo',p:0,M:v,s};
+ return{fase:'vivo',...prever(j,s.periodo*12-s.relogio/60,v),s}}
+function ajuste(k,vence){const f=vence?k.fv:k.fd,r=vence?D.ritmo.v:D.ritmo.d,m=k.base*f,
+ st=[0,1,2].map(i=>(k.st[i]+k.s10[i])/2*f*r[i]);return{min:m,queda:k.base-m,st,pra:st[0]+st[1]+st[2]}}
+const perde=(j,r)=>{const v=r.fase==='vivo'&&r.s.pc!==r.s.pf?r.s.pc-r.s.pf:r.M;return v>=0?j.fora:j.casa};
+const soma=a=>a[0]+a[1]+a[2];
+const pf=(id,k)=>faltas[id]?.find(x=>x.id===String(k))?.f??0;
+function tabela(t,vence,id,papel){const jogou=box[id];
+ const l=t.jog.map(k=>{const a=ajuste(k,vence);
+ return`<tr class="${k.tit?'':'res'}"><td>${esc(k.nome)}${k.tit?'':' (reserva)'}${k.duvida?' · dúvida':''}</td>`+
+ (jogou?`<td>${jogou[k.id]??0}</td><td class="${pf(id,k.id)>=4?'q':''}">${pf(id,k.id)}</td>`:'')+
+ `<td class="g">${f1(k.temp)}</td><td>${f1(k.dez)}</td><td class="g">${f1(a.min)}</td><td class="${a.queda>=4?'q':''}">${a.queda>0?'−'+f1(a.queda):'+'+f1(-a.queda)}</td><td>${f1(a.pra)}</td><td>${k.nblow}${k.nblow<5?' (pouco)':''}</td>`+
+ [0,1,2].map(i=>`<td class="g">${f1(k.st[i])}</td><td>${f1(k.s10[i])}</td>`).join('')+
+ `<td class="g">${f1(soma(k.st))}</td><td>${f1(soma(k.s10))}</td></tr>`}).join('');
+ return`<h3>${esc(t.nome)} <span class="f p">${papel}</span></h3>`+(t.sem.length?`<p class="f p">Fora: ${t.sem.map(esc).join(', ')}</p>`:'')+
+ (l?`<div class="rola"><table><thead><tr><th></th>${jogou?'<th colspan="2">Hoje</th>':''}<th class="g" colspan="2">Minutos</th><th class="g" colspan="4">Se der blowout (${vence?'vencendo':'perdendo'})</th><th class="g" colspan="2">Pontos</th><th class="g" colspan="2">Rebotes</th><th class="g" colspan="2">Assist.</th><th class="g" colspan="2">PRA</th></tr>
+ <tr><th>Jogador</th>${jogou?'<th>Min</th><th>Faltas</th>':''}<th class="g">Temp.</th><th>10 j.</th><th class="g">Min</th><th>Queda</th><th>PRA</th><th>Blowouts</th>${'<th class="g">Temp.</th><th>10 j.</th>'.repeat(4)}</tr></thead><tbody>${l}</tbody></table></div>`:'<p class="f p">Sem jogos suficientes na temporada para analisar.</p>')}
+const LIMITE=D.media*1.4;
+// Aviso de 4 faltas: jogos ao vivo com chance de blowout alta (os destacados em laranja)
+let audio=null;const novos={};
+let avisados;try{avisados=new Set(JSON.parse(localStorage.getItem('faltas4')||'[]'))}catch(e){avisados=new Set()}
+function apito(){if(!audio)return;audio.resume();[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d;
+ o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)})}
+function notificar(titulo,texto){try{if('Notification'in window&&Notification.permission==='granted')new Notification(titulo,{body:texto})}catch(e){}}
+function verFaltas(){const L=[];
+ for(const d of D.dias)for(const j of d.jogos){const r=situacao(j);if(r.fase!=='vivo'||r.p<LIMITE)continue;
+ for(const x of faltas[j.id]||[])if(x.f>=4){const t=x.casa?j.casa:j.fora,o=x.casa?j.fora:j.casa,v=(r.s.pc-r.s.pf)*(x.casa?1:-1);
+ L.push({...x,t,o,v,r,ch:j.id+'-'+x.id})}}
+ L.sort((a,b)=>b.tit-a.tit||(a.v>0)-(b.v>0)||b.r.p-a.r.p||b.f-a.f);
+ const chegou=L.filter(x=>!avisados.has(x.ch));
+ for(const x of chegou){avisados.add(x.ch);novos[x.ch]=Date.now()}
+ const fr=x=>`${x.nome} (${x.t.sigla}${x.tit?', titular':', reserva'}): ${x.f} faltas`,
+ pl=x=>x.v>0?`vencendo ${x.o.sigla} por ${x.v}`:x.v<0?`perdendo de ${x.o.sigla} por ${-x.v}`:`empatado com ${x.o.sigla}`;
+ if(chegou.length){try{localStorage.setItem('faltas4',JSON.stringify([...avisados].slice(-500)))}catch(e){}
+ apito();notificar(chegou.length>1?`${chegou.length} jogadores com 4 faltas ou mais`:fr(chegou[0]),chegou.map(x=>(chegou.length>1?fr(x)+', ':'')+`${pl(x)}, ${x.r.s.texto}, blowout ${pct(x.r.p)}`).join('\n'))}
+ const h=L.length?'<ul>'+L.map(x=>`<li class="${Date.now()-(novos[x.ch]||0)<12e4?'novo':''}">${esc(fr(x))}${x.f>=6?' (eliminado)':''} · ${esc(pl(x))} · ${esc(x.r.s.texto)} · blowout ${pct(x.r.p)}</li>`).join('')+'</ul>'
+ :`<p class="f p" style="margin:4px 0 8px">Nenhum jogador com 4 faltas em jogo ao vivo com ${pct(LIMITE)} ou mais de chance de blowout.</p>`;
+ if($('#listaf').dataset.h!==h){$('#listaf').innerHTML=h;$('#listaf').dataset.h=h}
+ $('#faltas').className=L.length?'tem':'';document.title=(L.length?`(${L.length}) `:'')+'Blowouts na NBA'}
+$('#som').onclick=async()=>{audio=audio||new(window.AudioContext||window.webkitAudioContext)();apito();
+ let p='denied';try{if('Notification'in window)p=await Notification.requestPermission()}catch(e){}
+ if(p==='granted')notificar('Avisos ativados','Você será avisado quando alguém chegar a 4 faltas.');
+ $('#som').textContent='Testar som';$('#somtx').textContent=p==='granted'?'Som e notificação ativados.':'Som ativado. O navegador não liberou a notificação do Windows.'};
+function desenhar(){
+ $('#dias').innerHTML=D.dias.map((d,i)=>{const x=new Date(d.dia+'T12:00');return`<button data-d="${i}" aria-pressed="${i===dia}">${esc(x.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}))}</button>`}).join('');
+ const L=D.dias[dia].jogos.map(j=>({j,r:situacao(j)}));
+ const ord={vivo:0,pre:0,fim:1};L.sort((a,b)=>ord[a.r.fase]-ord[b.r.fase]||b.r.p-a.r.p);
+ $('#jogos').innerHTML=L.length?L.map(({j,r})=>{const alta=r.fase!=='fim'&&r.p>=LIMITE,s=r.s,fav=r.M>=0?j.casa:j.fora;
+ const hora=new Date(j.data).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ const esp=r.fase==='fim'?(r.p?'Foi blowout':'Não foi blowout')+`: ${fav.sigla} venceu por ${Math.abs(r.M)}`:`Diferença esperada: ${fav.sigla} por ${Math.round(Math.abs(r.M))}`;
+ return`<details class="j ${alta?'alta':''}" data-id="${j.id}" ${abertos.has(j.id)?'open':''}><summary>
+ <span class="pc n">${r.fase==='fim'?(r.p?'Sim':'Não'):pct(r.p)}</span>
+ <span><span class="times">${esc(j.fora.nome)} @ ${esc(j.casa.nome)}</span><br><span class="f p">${esp}${r.fase==='pre'?'':` · antes do jogo: ${pct(j.pre)}`}</span></span>
+ <span class="dir">${s?`<span class="n" style="font-size:20px">${j.fora.sigla} ${s.pf} × ${s.pc} ${j.casa.sigla}</span><br><span class="p ${r.fase==='vivo'?'vivo':'f'}">${r.fase==='vivo'?'Ao vivo · ':''}${esc(s.texto)}</span>`:`<span class="f">${hora}</span>`}</span>
+ <span class="trilho"><i style="width:${r.p*100}%"></i><b style="left:${D.media*100}%" title="média da liga"></b></span></summary>
+ <div class="corpo">${j.motivos.length?`<ul>${j.motivos.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:'<p class="f p" style="margin-top:12px">Nenhum fator isolado chama atenção neste jogo.</p>'}
+ ${[perde(j,r),perde(j,r)===j.casa?j.fora:j.casa].map((t,i)=>tabela(t,t===fav,j.id,r.fase==='pre'?(i?'favorito':'mais chance de perder'):r.fase==='vivo'?(i?'vencendo agora':'perdendo agora'):(i?'venceu':'perdeu'))).join('')}</div></details>`}).join(''):'<p>Nenhum jogo nesta data.</p>';
+ const R=[];for(const{j,r}of L)if(r.fase!=='fim')for(const[t,o]of[[j.casa,j.fora],[j.fora,j.casa]]){const v=(r.M>=0)===(t===j.casa);
+ for(const k of t.jog)if(k.tit){const a=ajuste(k,v);R.push({k,t,o,a,p:r.p,x:r.p*a.queda,perd:perde(j,r)===t})}}
+ R.sort((a,b)=>b.x-a.x);
+ const linha=({k,t,o,a,p})=>
+ `<tr><td>${esc(k.nome)}${k.duvida?' · dúvida':''}</td><td>${t.sigla} x ${o.sigla}</td><td>${pct(p)}</td><td class="g">${f1(k.temp)}</td><td>${f1(k.dez)}</td><td class="g">${f1(a.min)}</td><td class="${a.queda>=4?'q':''}">${a.queda>0?'−'+f1(a.queda):'+'+f1(-a.queda)}</td><td class="g">${f1(soma(k.st))}</td><td>${f1(soma(k.s10))}</td><td>${f1(a.pra)}</td></tr>`;
+ const grupo=(tit,l)=>l.length?`<h3>${tit}</h3><div class="rola"><table><thead><tr><th>Titular</th><th>Jogo</th><th>Chance de blowout</th><th class="g">Min temp.</th><th>Min 10 j.</th><th class="g">Min em blowout</th><th>Queda</th><th class="g">PRA temp.</th><th>PRA 10 j.</th><th>PRA em blowout</th></tr></thead><tbody>${l.slice(0,10).map(linha).join('')}</tbody></table></div>`:'';
+ $('#rank').innerHTML=grupo('Titulares do time perdendo (ou com mais chance de perder)',R.filter(x=>x.perd))+grupo('Titulares do time vencendo (ou favorito)',R.filter(x=>!x.perd))||'<p class="f">Sem jogos por acontecer nesta data.</p>'}
+function temporada(){const S=D.temporada,dt=s=>s.split('-').reverse().join('/');
+ const tab=(cab,l)=>`<div class="rola"><table><thead><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${l.join('')}</tbody></table></div>`;
+ const tm=t=>`<tr><td>${esc(t.nome)}</td><td>${t.cedeu}</td><td>${t.jogos}</td><td>${Math.round(t.cedeu/t.jogos*100)}%</td><td>${t.pior?t.pior+' pts':'–'}</td><td>${t.aplicou}</td></tr>`;
+ const ct=['Time','Cedidos','Jogos','% dos jogos','Pior derrota','Aplicados'];
+ const jg=p=>`<tr><td>${esc(p.nome)} (${esc(p.time)})</td><td>${p.ambos} de ${p.n}</td><td>${p.abaixo} de ${p.n}</td><td>${p.perdeu}</td><td class="g">${f1(p.min)}</td><td>${f1(p.minb)}</td><td class="g">${f1(p.pts)}</td><td>${f1(p.ptsb)}</td><td class="${p.ptsb-p.pts<=-5?'q':''}">${p.ptsb<p.pts?'−':'+'}${f1(Math.abs(p.ptsb-p.pts))}</td></tr>`;
+ const cj=['Titular','Saiu e fez menos','Abaixo da média','Derrotas','Min média','Min blow.','Pts média','Pts blow.','Queda'];
+ const vazio='<p class="f p">Ainda não há blowouts suficientes nesta temporada.</p>';
+ $('#temporada').innerHTML=`<p class="f p">${S.jogos} jogos de ${dt(S.de)} a ${dt(S.ate)}, com ${S.blowouts} blowouts. Ceder é perder por 20 pontos ou mais.</p>
+ <h3>Times que mais cederam blowouts</h3>${tab(ct,S.times.slice(0,10).map(tm))}
+ <details style="margin:10px 0"><summary style="cursor:pointer">Ver os outros times</summary>${tab(ct,S.times.slice(10).map(tm))}</details>
+ <h3>Titulares que mais saem e pontuam abaixo da média</h3><p class="f p">"Saiu e fez menos": blowouts em que ficou pelo menos 4 minutos abaixo da média e fez menos pontos que a própria média.</p>${S.saem.length?tab(cj,S.saem.map(jg)):vazio}
+ <h3>Maiores quedas de pontos em blowouts</h3>${S.caem.length?tab(cj,S.caem.map(jg)):vazio}
+ <p class="f p" style="margin-top:12px">Titulares com 24+ minutos de média, 10+ jogos e 3+ blowouts, vencendo ou perdendo. A amostra é pequena, e os dados não dizem se o jogador foi poupado, se machucou ou teve faltas demais.</p>`}
+function teste(){const t=D.teste,n=x=>x.toLocaleString('pt-BR'),dt=s=>s.split('-').reverse().join('/'),m=t.minutos;
+ const mo=t.momentos.filter(x=>[0,12,24,36].includes(x.t)),nome={0:'Antes do jogo',12:'Fim do 1º quarto',24:'Intervalo',36:'Fim do 3º quarto'};
+ const fx=(x)=>`<tr><td>${Math.round(x.de*100)}% a ${Math.round(x.ate*100)}%</td><td>${n(x.n)}</td><td>${pct(x.previsto)}</td><td>${pct(x.real)}</td></tr>`;
+ $('#teste').innerHTML=`<p>Teste em ${n(t.teste)} jogos que o modelo não viu, de ${dt(t.primeiro)} a ${dt(t.ultimo)}. Nesse período, ${pct(t.taxa_teste)} dos jogos foram blowout. Entre os 10% com maior chance prevista antes do jogo, foram ${pct(t.decimo_alto)}; entre os 10% com menor chance, ${pct(t.decimo_baixo)}.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 32px">${mo.map(x=>`<div><h3>${nome[x.t]}</h3><table><thead><tr><th>Chance dada</th><th>Jogos</th><th>Previsto</th><th>Aconteceu</th></tr></thead><tbody>${x.faixas.map(fx).join('')}</tbody></table></div>`).join('')}</div>
+ <p style="margin-top:16px">Minutos em blowout, jogadores com 24+ min de média: a queda prevista foi de ${f1(m.queda_prevista)} min e a real, de ${f1(m.queda_real)} min. O erro médio por jogador é de ${f1(m.erro_modelo)} min (seria ${f1(m.erro_sem_ajuste)} usando só a média).</p>
+ <p class="f p">No teste, os desfalques eram os que de fato aconteceram; no dia a dia, eles vêm da lista de lesões, que pode mudar até a hora do jogo. São probabilidades, não certezas. Resultados, minutos e linhas: ESPN.</p>`}
+const API='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
+const pegar=async u=>{const r=await fetch(API+u,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error(r.status);return r.json()};
+let ocupado=false,repetir=false;
+async function placar(){if(ocupado){repetir=true;return}ocupado=true;let ok=true;
+ // O dia dos jogos em andamento é sempre consultado, mesmo com a outra aba aberta, para os avisos não pararem
+ await Promise.all(D.dias.map(async(d,i)=>{if(i!==dia&&!d.jogos.some(j=>new Date(j.data)<=Date.now()&&vivo[j.id]?.estado!=='post'))return;try{
+ const r=await pegar('scoreboard?dates='+d.dia.replaceAll('-',''));
+ for(const e of r.events||[]){const c=e.competitions[0],q=l=>+c.competitors.find(x=>x.homeAway===l).score||0,s=e.status;
+ const tx=s.type.state==='post'?'Encerrado':s.type.name==='STATUS_HALFTIME'?'Intervalo':s.period>4?`Prorrogação, ${s.displayClock}`:`${s.period}º quarto, ${s.displayClock}`;
+ vivo[e.id]={estado:s.type.state,periodo:s.period,relogio:s.clock,pc:q('home'),pf:q('away'),texto:tx}}}catch(e){ok=false}}));
+ const ver=new Set([...abertos].filter(id=>vivo[id]&&vivo[id].estado!=='pre'));
+ for(const d of D.dias)for(const j of d.jogos){const r=situacao(j);if(r.fase==='vivo'&&r.p>=LIMITE)ver.add(String(j.id))}
+ await Promise.all([...ver].map(async id=>{try{
+ const r=await pegar('summary?event='+id),b={},F=[],casa=r.header.competitions[0].competitors.find(x=>x.homeAway==='home').id;
+ for(const t of r.boxscore?.players||[])for(const g of t.statistics){const i=g.names.indexOf('MIN'),n=g.names.indexOf('PF');for(const a of g.athletes)if(a.stats?.length){b[a.athlete.id]=+a.stats[i]||0;
+ F.push({id:String(a.athlete.id),nome:a.athlete.displayName,tit:!!a.starter,f:+a.stats[n]||0,casa:t.team.id===casa})}}
+ box[id]=b;faltas[id]=F}catch(e){ok=false}}));
+ $('#estado').textContent=ok?'Placar atualizado às '+new Date().toLocaleTimeString('pt-BR'):'Sem conexão com o placar ao vivo. Mostrando a previsão de antes do jogo ou o último placar.';
+ ocupado=false;verFaltas();desenhar();if(repetir){repetir=false;placar()}}
+$('#dias').onclick=e=>{const b=e.target.closest('button');if(b){dia=+b.dataset.d;desenhar();placar()}};
+$('#jogos').addEventListener('toggle',e=>{const id=e.target.dataset?.id;if(!id)return;if(e.target.open){if(!abertos.has(id)){abertos.add(id);if(vivo[id]&&vivo[id].estado!=='pre')placar()}}else if(e.target.isConnected)abertos.delete(id)},true);
+if(Date.now()-new Date(D.gerado)>12*36e5)$('#velho').textContent='Esta página foi gerada em '+new Date(D.gerado).toLocaleString('pt-BR')+'. '+(location.protocol==='file:'?'Abra o atualizar.bat':'Recarregue a página')+' para trazer os jogos e desfalques de hoje.';
+desenhar();temporada();teste();verFaltas();placar();
+// Relógio em segundo plano: o navegador atrasa o setInterval comum quando a aba fica escondida
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),10000)'],{type:'text/javascript'})));w.onmessage=()=>placar();w.onerror=()=>setInterval(placar,10000)}catch(e){setInterval(placar,10000)}
+</script></body></html>

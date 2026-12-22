@@ -1,0 +1,5 @@
+blowout.html
+site/
+__pycache__/
+*.log
+*.tmp
