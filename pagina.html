@@ -116,7 +116,7 @@ function verFaltas(){const L=[];
  for(const d of D.dias)for(const j of d.jogos){const r=situacao(j);if(r.fase!=='vivo')continue;
  for(const x of faltas[j.id]||[])if(x.f>=4){const t=x.casa?j.casa:j.fora,o=x.casa?j.fora:j.casa,v=(r.s.pc-r.s.pf)*(x.casa?1:-1);
  L.push({...x,t,o,v,r,ch:j.id+'-'+x.id})}}
- L.sort((a,b)=>b.tit-a.tit||(a.v>0)-(b.v>0)||b.r.p-a.r.p||b.f-a.f);
+ L.sort((a,b)=>b.f-a.f||b.tit-a.tit||(a.v>0)-(b.v>0)||b.r.p-a.r.p);
  const chegou=L.filter(x=>!avisados.has(x.ch));
  for(const x of chegou){avisados.add(x.ch);novos[x.ch]=Date.now()}
  const fr=x=>`${x.nome} (${x.t.sigla}${x.tit?', titular':', reserva'}): ${x.f} faltas`,
