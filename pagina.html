@@ -50,7 +50,7 @@ tr.res td:first-child{color:var(--fraca)}
 #faltas.tem{border:2px solid var(--alta)}
 #faltas h2{margin:0;font-size:18px}
 #faltas ul{margin:8px 0;padding-left:20px}
-#faltas li.novo{color:var(--alta);font-weight:600}
+#faltas li{color:var(--alta);font-weight:600}
 #faltas button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--linha);background:var(--fundo);color:var(--tinta);border-radius:6px;cursor:pointer}
 @media(max-width:640px){details.j>summary{grid-template-columns:74px minmax(0,1fr)}.dir{grid-column:2;text-align:left}.pc{font-size:28px}#estado{margin-left:0;width:100%}}
 </style>
@@ -107,7 +107,7 @@ function tabela(t,vence,id,papel){const jogou=box[id];
  <tr><th>Jogador</th>${jogou?'<th>Min</th><th>Faltas</th>':''}<th class="g">Temp.</th><th>10 j.</th><th class="g">Min</th><th>Queda</th><th>PRA</th><th>Blowouts</th>${'<th class="g">Temp.</th><th>10 j.</th>'.repeat(4)}</tr></thead><tbody>${l}</tbody></table></div>`:'<p class="f p">Sem jogos suficientes na temporada para analisar.</p>')}
 const LIMITE=D.media*1.4;
 // Aviso de 4 faltas: todos os jogos ao vivo, com ou sem chance de blowout
-let audio=null;const novos={};
+let audio=null;
 let avisados;try{avisados=new Set(JSON.parse(localStorage.getItem('faltas4')||'[]'))}catch(e){avisados=new Set()}
 function apito(){if(!audio)return;audio.resume();[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d;
  o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)})}
@@ -118,12 +118,12 @@ function verFaltas(){const L=[];
  L.push({...x,t,o,v,r,ch:j.id+'-'+x.id})}}
  L.sort((a,b)=>b.f-a.f||b.tit-a.tit||(a.v>0)-(b.v>0)||b.r.p-a.r.p);
  const chegou=L.filter(x=>!avisados.has(x.ch));
- for(const x of chegou){avisados.add(x.ch);novos[x.ch]=Date.now()}
+ for(const x of chegou){avisados.add(x.ch)}
  const fr=x=>`${x.nome} (${x.t.sigla}${x.tit?', titular':', reserva'}): ${x.f} faltas`,
  pl=x=>x.v>0?`vencendo ${x.o.sigla} por ${x.v}`:x.v<0?`perdendo de ${x.o.sigla} por ${-x.v}`:`empatado com ${x.o.sigla}`;
  if(chegou.length){try{localStorage.setItem('faltas4',JSON.stringify([...avisados].slice(-500)))}catch(e){}
  apito();notificar(chegou.length>1?`${chegou.length} jogadores com 4 faltas ou mais`:fr(chegou[0]),chegou.map(x=>(chegou.length>1?fr(x)+', ':'')+`${pl(x)}, ${x.r.s.texto}, blowout ${pct(x.r.p)}`).join('\n'))}
- const h=L.length?'<ul>'+L.map(x=>`<li class="${Date.now()-(novos[x.ch]||0)<12e4?'novo':''}">${esc(fr(x))}${x.f>=6?' (eliminado)':''} · ${esc(pl(x))} · ${esc(x.r.s.texto)} · blowout ${pct(x.r.p)}</li>`).join('')+'</ul>'
+ const h=L.length?'<ul>'+L.map(x=>`<li>${esc(fr(x))}${x.f>=6?' (eliminado)':''} · ${esc(pl(x))} · ${esc(x.r.s.texto)} · blowout ${pct(x.r.p)}</li>`).join('')+'</ul>'
  :`<p class="f p" style="margin:4px 0 8px">Nenhum jogador com 4 faltas nos jogos ao vivo.</p>`;
  if($('#listaf').dataset.h!==h){$('#listaf').innerHTML=h;$('#listaf').dataset.h=h}
  $('#faltas').className=L.length?'tem':'';document.title=(L.length?`(${L.length}) `:'')+'Blowouts na NBA'}
