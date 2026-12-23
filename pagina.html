@@ -106,14 +106,14 @@ function tabela(t,vence,id,papel){const jogou=box[id];
  (l?`<div class="rola"><table><thead><tr><th></th>${jogou?'<th colspan="2">Hoje</th>':''}<th class="g" colspan="2">Minutos</th><th class="g" colspan="4">Se der blowout (${vence?'vencendo':'perdendo'})</th><th class="g" colspan="2">Pontos</th><th class="g" colspan="2">Rebotes</th><th class="g" colspan="2">Assist.</th><th class="g" colspan="2">PRA</th></tr>
  <tr><th>Jogador</th>${jogou?'<th>Min</th><th>Faltas</th>':''}<th class="g">Temp.</th><th>10 j.</th><th class="g">Min</th><th>Queda</th><th>PRA</th><th>Blowouts</th>${'<th class="g">Temp.</th><th>10 j.</th>'.repeat(4)}</tr></thead><tbody>${l}</tbody></table></div>`:'<p class="f p">Sem jogos suficientes na temporada para analisar.</p>')}
 const LIMITE=D.media*1.4;
-// Aviso de 4 faltas: jogos ao vivo com chance de blowout alta (os destacados em laranja)
+// Aviso de 4 faltas: todos os jogos ao vivo, com ou sem chance de blowout
 let audio=null;const novos={};
 let avisados;try{avisados=new Set(JSON.parse(localStorage.getItem('faltas4')||'[]'))}catch(e){avisados=new Set()}
 function apito(){if(!audio)return;audio.resume();[0,.25,.5].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d;
  o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)})}
 function notificar(titulo,texto){try{if('Notification'in window&&Notification.permission==='granted')new Notification(titulo,{body:texto})}catch(e){}}
 function verFaltas(){const L=[];
- for(const d of D.dias)for(const j of d.jogos){const r=situacao(j);if(r.fase!=='vivo'||r.p<LIMITE)continue;
+ for(const d of D.dias)for(const j of d.jogos){const r=situacao(j);if(r.fase!=='vivo')continue;
  for(const x of faltas[j.id]||[])if(x.f>=4){const t=x.casa?j.casa:j.fora,o=x.casa?j.fora:j.casa,v=(r.s.pc-r.s.pf)*(x.casa?1:-1);
  L.push({...x,t,o,v,r,ch:j.id+'-'+x.id})}}
  L.sort((a,b)=>b.tit-a.tit||(a.v>0)-(b.v>0)||b.r.p-a.r.p||b.f-a.f);
@@ -124,7 +124,7 @@ function verFaltas(){const L=[];
  if(chegou.length){try{localStorage.setItem('faltas4',JSON.stringify([...avisados].slice(-500)))}catch(e){}
  apito();notificar(chegou.length>1?`${chegou.length} jogadores com 4 faltas ou mais`:fr(chegou[0]),chegou.map(x=>(chegou.length>1?fr(x)+', ':'')+`${pl(x)}, ${x.r.s.texto}, blowout ${pct(x.r.p)}`).join('\n'))}
  const h=L.length?'<ul>'+L.map(x=>`<li class="${Date.now()-(novos[x.ch]||0)<12e4?'novo':''}">${esc(fr(x))}${x.f>=6?' (eliminado)':''} · ${esc(pl(x))} · ${esc(x.r.s.texto)} · blowout ${pct(x.r.p)}</li>`).join('')+'</ul>'
- :`<p class="f p" style="margin:4px 0 8px">Nenhum jogador com 4 faltas em jogo ao vivo com ${pct(LIMITE)} ou mais de chance de blowout.</p>`;
+ :`<p class="f p" style="margin:4px 0 8px">Nenhum jogador com 4 faltas nos jogos ao vivo.</p>`;
  if($('#listaf').dataset.h!==h){$('#listaf').innerHTML=h;$('#listaf').dataset.h=h}
  $('#faltas').className=L.length?'tem':'';document.title=(L.length?`(${L.length}) `:'')+'Blowouts na NBA'}
 $('#som').onclick=async()=>{audio=audio||new(window.AudioContext||window.webkitAudioContext)();apito();
@@ -183,7 +183,7 @@ async function placar(){if(ocupado){repetir=true;return}ocupado=true;let ok=true
  const tx=s.type.state==='post'?'Encerrado':s.type.name==='STATUS_HALFTIME'?'Intervalo':s.period>4?`Prorrogação, ${s.displayClock}`:`${s.period}º quarto, ${s.displayClock}`;
  vivo[e.id]={estado:s.type.state,periodo:s.period,relogio:s.clock,pc:q('home'),pf:q('away'),texto:tx}}}catch(e){ok=false}}));
  const ver=new Set([...abertos].filter(id=>vivo[id]&&vivo[id].estado!=='pre'));
- for(const d of D.dias)for(const j of d.jogos){const r=situacao(j);if(r.fase==='vivo'&&r.p>=LIMITE)ver.add(String(j.id))}
+ for(const d of D.dias)for(const j of d.jogos){const r=situacao(j);if(r.fase==='vivo')ver.add(String(j.id))}
  await Promise.all([...ver].map(async id=>{try{
  const r=await pegar('summary?event='+id),b={},F=[],casa=r.header.competitions[0].competitors.find(x=>x.homeAway==='home').id;
  for(const t of r.boxscore?.players||[])for(const g of t.statistics){const i=g.names.indexOf('MIN'),n=g.names.indexOf('PF');for(const a of g.athletes)if(a.stats?.length){b[a.athlete.id]=+a.stats[i]||0;
