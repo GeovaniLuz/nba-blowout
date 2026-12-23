@@ -196,5 +196,6 @@ $('#jogos').addEventListener('toggle',e=>{const id=e.target.dataset?.id;if(!id)r
 if(Date.now()-new Date(D.gerado)>12*36e5)$('#velho').textContent='Esta página foi gerada em '+new Date(D.gerado).toLocaleString('pt-BR')+'. '+(location.protocol==='file:'?'Abra o atualizar.bat':'Recarregue a página')+' para trazer os jogos e desfalques de hoje.';
 desenhar();temporada();teste();verFaltas();placar();
 // Relógio em segundo plano: o navegador atrasa o setInterval comum quando a aba fica escondida
-try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),10000)'],{type:'text/javascript'})));w.onmessage=()=>placar();w.onerror=()=>setInterval(placar,10000)}catch(e){setInterval(placar,10000)}
+const tique=()=>{if(!ocupado)placar()};
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),5000)'],{type:'text/javascript'})));w.onmessage=tique;w.onerror=()=>setInterval(tique,5000)}catch(e){setInterval(tique,5000)}
 </script></body></html>
