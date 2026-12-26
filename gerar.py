@@ -112,8 +112,16 @@ def main():
                     if k['tit'] or k['base'] >= 24:
                         fichas.append(k)
                 fichas.sort(key=lambda k: (not k['tit'], -k['base']))
+                # o resto do elenco: a página usa para completar 5 e para quem começar jogando no lugar de um titular
+                ja, resto = {k['id'] for k in fichas}, []
+                for i in est.elenco[t]:
+                    if i not in ja and M.temp.get(i) == j['temp'] and M.n[i]:
+                        k = M.ficha(i)
+                        k['duvida'], k['fora'] = i in fora and i not in a, i in a
+                        resto.append(k)
+                resto.sort(key=lambda k: -k['base'])
                 u = est.ultimos[t]
-                times[lado] = {'id': t, 'nome': j['nome_' + lado], 'sigla': j['sigla_' + lado], 'jog': fichas, 'sem': sem,
+                times[lado] = {'id': t, 'nome': j['nome_' + lado], 'sigla': j['sigla_' + lado], 'jog': fichas, 'resto': resto, 'sem': sem,
                                'blow': sum(u), 'de': len(u)}
             lista.append({'id': j['id'], 'data': j['data'], 'mu': round(m, 3), 'osc': round(x['osc'], 4), 'spread': sp,
                           'casa': times['casa'], 'fora': times['fora'], 'motivos': motivos(est, x, j, sp),

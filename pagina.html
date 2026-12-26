@@ -95,14 +95,19 @@ function ajuste(k,vence){const f=vence?k.fv:k.fd,r=vence?D.ritmo.v:D.ritmo.d,m=k
 const perde=(j,r)=>{const v=r.fase==='vivo'&&r.s.pc!==r.s.pf?r.s.pc-r.s.pf:r.M;return v>=0?j.fora:j.casa};
 const soma=a=>a[0]+a[1]+a[2];
 const pf=(id,k)=>faltas[id]?.find(x=>x.id===String(k))?.f??0;
-function tabela(t,vence,id,papel){const jogou=box[id];
- const l=t.jog.map(k=>{const a=ajuste(k,vence);
+// Titulares habituais e quem joga 24+ min; com a bola rolando, também quem começou hoje; sempre pelo menos 5
+function elenco(t,id){const hoje=new Set((faltas[id]||[]).filter(x=>x.tit).map(x=>x.id)),ini=k=>hoje.has(String(k.id)),r=t.resto||[];
+ const l=t.jog.concat(r.filter(ini)).map(k=>ini(k)&&!k.tit?{...k,tit:true}:k);
+ for(const k of r)if(l.length<5&&!k.fora&&!ini(k))l.push(k);
+ return l.sort((a,b)=>b.tit-a.tit||b.base-a.base)}
+function tabela(t,vence,id,papel){const jogou=box[id],E=elenco(t,id),sem=t.sem.filter(n=>!E.some(k=>k.nome===n));
+ const l=E.map(k=>{const a=ajuste(k,vence);
  return`<tr class="${k.tit?'':'res'}"><td>${esc(k.nome)}${k.tit?'':' (reserva)'}${k.duvida?' · dúvida':''}</td>`+
  (jogou?`<td>${jogou[k.id]??0}</td><td class="${pf(id,k.id)>=4?'q':''}">${pf(id,k.id)}</td>`:'')+
  `<td class="g">${f1(k.temp)}</td><td>${f1(k.dez)}</td><td class="g">${f1(a.min)}</td><td class="${a.queda>=4?'q':''}">${a.queda>0?'−'+f1(a.queda):'+'+f1(-a.queda)}</td><td>${f1(a.pra)}</td><td>${k.nblow}${k.nblow<5?' (pouco)':''}</td>`+
  [0,1,2].map(i=>`<td class="g">${f1(k.st[i])}</td><td>${f1(k.s10[i])}</td>`).join('')+
  `<td class="g">${f1(soma(k.st))}</td><td>${f1(soma(k.s10))}</td></tr>`}).join('');
- return`<h3>${esc(t.nome)} <span class="f p">${papel}</span></h3>`+(t.sem.length?`<p class="f p">Fora: ${t.sem.map(esc).join(', ')}</p>`:'')+
+ return`<h3>${esc(t.nome)} <span class="f p">${papel}</span></h3>`+(sem.length?`<p class="f p">Fora: ${sem.map(esc).join(', ')}</p>`:'')+
  (l?`<div class="rola"><table><thead><tr><th></th>${jogou?'<th colspan="2">Hoje</th>':''}<th class="g" colspan="2">Minutos</th><th class="g" colspan="4">Se der blowout (${vence?'vencendo':'perdendo'})</th><th class="g" colspan="2">Pontos</th><th class="g" colspan="2">Rebotes</th><th class="g" colspan="2">Assist.</th><th class="g" colspan="2">PRA</th></tr>
  <tr><th>Jogador</th>${jogou?'<th>Min</th><th>Faltas</th>':''}<th class="g">Temp.</th><th>10 j.</th><th class="g">Min</th><th>Queda</th><th>PRA</th><th>Blowouts</th>${'<th class="g">Temp.</th><th>10 j.</th>'.repeat(4)}</tr></thead><tbody>${l}</tbody></table></div>`:'<p class="f p">Sem jogos suficientes na temporada para analisar.</p>')}
 const LIMITE=D.media*1.4;
@@ -146,7 +151,7 @@ function desenhar(){
  <div class="corpo">${j.motivos.length?`<ul>${j.motivos.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:'<p class="f p" style="margin-top:12px">Nenhum fator isolado chama atenção neste jogo.</p>'}
  ${[perde(j,r),perde(j,r)===j.casa?j.fora:j.casa].map((t,i)=>tabela(t,t===fav,j.id,r.fase==='pre'?(i?'favorito':'mais chance de perder'):r.fase==='vivo'?(i?'vencendo agora':'perdendo agora'):(i?'venceu':'perdeu'))).join('')}</div></details>`}).join(''):'<p>Nenhum jogo nesta data.</p>';
  const R=[];for(const{j,r}of L)if(r.fase!=='fim')for(const[t,o]of[[j.casa,j.fora],[j.fora,j.casa]]){const v=(r.M>=0)===(t===j.casa);
- for(const k of t.jog)if(k.tit){const a=ajuste(k,v);R.push({k,t,o,a,p:r.p,x:r.p*a.queda,perd:perde(j,r)===t})}}
+ for(const k of elenco(t,j.id))if(k.tit){const a=ajuste(k,v);R.push({k,t,o,a,p:r.p,x:r.p*a.queda,perd:perde(j,r)===t})}}
  R.sort((a,b)=>b.x-a.x);
  const linha=({k,t,o,a,p})=>
  `<tr><td>${esc(k.nome)}${k.duvida?' · dúvida':''}</td><td>${t.sigla} x ${o.sigla}</td><td>${pct(p)}</td><td class="g">${f1(k.temp)}</td><td>${f1(k.dez)}</td><td class="g">${f1(a.min)}</td><td class="${a.queda>=4?'q':''}">${a.queda>0?'−'+f1(a.queda):'+'+f1(-a.queda)}</td><td class="g">${f1(soma(k.st))}</td><td>${f1(soma(k.s10))}</td><td>${f1(a.pra)}</td></tr>`;
